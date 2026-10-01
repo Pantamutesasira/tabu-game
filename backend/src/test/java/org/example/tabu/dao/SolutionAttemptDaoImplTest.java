@@ -1,0 +1,111 @@
+package org.example.tabu.dao;
+
+import org.example.tabu.exception.BusinessRuleViolationException;
+import org.example.tabu.exception.EntityNotFoundException;
+import org.example.tabu.model.Player;
+import org.example.tabu.model.Round;
+import org.example.tabu.model.SolutionAttempt;
+import org.example.tabu.model.TabuWord;
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class SolutionAttemptDaoImplTest extends AbstractDaoIntegrationTest {
+
+    private final PlayerDao playerDao = new PlayerDaoImpl();
+    private final RoundDao roundDao = new RoundDaoImpl();
+    private final TabuWordDao tabuWordDao = new TabuWordDaoImpl();
+    private final SolutionAttemptDao solutionAttemptDao = new SolutionAttemptDaoImpl();
+
+    private TabuWord createTabuWord() {
+        Player creator = playerDao.create(new Player(null, "Creator"));
+        Round round = roundDao.create(new Round(null, LocalDateTime.now(), creator, Round.Difficulty.HARD, true));
+        return tabuWordDao.create(new TabuWord(null, "Elephant", List.of("1", "2", "3", "4", "5"), 0, round));
+    }
+
+    private Player createPlayer() {
+        return playerDao.create(new Player(null, "Player"));
+    }
+
+    @Test
+    void createAndFindByIdRoundTrips() {
+        Player player = createPlayer();
+        TabuWord tabuWord = createTabuWord();
+        SolutionAttempt attempt = new SolutionAttempt(null, false, LocalDateTime.now(), "describe it", "It's an animal", player, tabuWord);
+
+        SolutionAttempt created = solutionAttemptDao.create(attempt);
+
+        Optional<SolutionAttempt> found = solutionAttemptDao.findById(created.id());
+        assertTrue(found.isPresent());
+        assertEquals("describe it", found.get().prompt());
+        assertEquals(player.id(), found.get().player().id());
+        assertEquals(tabuWord.id(), found.get().tabuWord().id());
+    }
+
+    @Test
+    void findAllReturnsAllAttempts() {
+        Player player = createPlayer();
+        TabuWord tabuWord = createTabuWord();
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p1", "r1", player, tabuWord));
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p2", "r2", player, tabuWord));
+
+        List<SolutionAttempt> attempts = solutionAttemptDao.findAll();
+
+        assertEquals(2, attempts.size());
+    }
+
+    @Test
+    void fifthAttemptForSameTabuWordIsRejected() {
+        Player player = createPlayer();
+        TabuWord tabuWord = createTabuWord();
+        for (int i = 0; i < 4; i++) {
+            solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p" + i, "r" + i, player, tabuWord));
+        }
+
+        assertThrows(BusinessRuleViolationException.class,
+                () -> solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p5", "r5", player, tabuWord)));
+    }
+
+    @Test
+    void createThrowsWhenPlayerDoesNotExist() {
+        TabuWord tabuWord = createTabuWord();
+        Player ghostPlayer = new Player(UUID.randomUUID(), "Ghost");
+
+        assertThrows(BusinessRuleViolationException.class,
+                () -> solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p", "r", ghostPlayer, tabuWord)));
+    }
+
+    @Test
+    void updateChangesSolvedFlag() {
+        Player player = createPlayer();
+        TabuWord tabuWord = createTabuWord();
+        SolutionAttempt created = solutionAttemptDao.create(
+                new SolutionAttempt(null, false, LocalDateTime.now(), "p", "r", player, tabuWord));
+
+        SolutionAttempt updated = solutionAttemptDao.update(
+                new SolutionAttempt(created.id(), true, created.submittedAt(), created.prompt(), "solved!", player, tabuWord));
+
+        assertTrue(updated.solved());
+        assertTrue(solutionAttemptDao.findById(created.id()).orElseThrow().solved());
+    }
+
+    @Test
+    void updateThrowsWhenAttemptMissing() {
+        Player player = createPlayer();
+        TabuWord tabuWord = createTabuWord();
+        assertThrows(EntityNotFoundException.class, () -> solutionAttemptDao.update(
+                new SolutionAttempt(UUID.randomUUID(), true, LocalDateTime.now(), "p", "r", player, tabuWord)));
+    }
+
+    @Test
+    void deleteThrowsWhenAttemptMissing() {
+        assertThrows(EntityNotFoundException.class, () -> solutionAttemptDao.delete(UUID.randomUUID()));
+    }
+}
