@@ -1,0 +1,17 @@
+services:
+  mariadb:
+    image: mariadb:11.8
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: tabu
+      MARIADB_USER: tabu
+      MARIADB_PASSWORD: tabu
+      MARIADB_ROOT_PASSWORD: tabu
+    ports:
+      - "3306:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+      - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+volumes:
+  mariadb-data:
