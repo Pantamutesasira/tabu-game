@@ -28,7 +28,7 @@ jobs:
           cache: maven
 
       - name: Pull Ollama model
-        run: curl -X POST http://localhost:11434/api/pull -d '{"name":"llama3.2:1b"}'
+        run: curl -X POST http://localhost:11434/api/pull -d '{"name":"llama3.2:3b"}'
 
       - name: Run tests and generate coverage report
         run: mvn -B clean install site -P test
