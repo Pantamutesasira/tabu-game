@@ -19,6 +19,8 @@
         <testcontainers.version>1.20.6</testcontainers.version>
         <jacoco.version>0.8.12</jacoco.version>
         <slf4j.version>2.0.16</slf4j.version>
+        <langchain4j.version>1.17.2</langchain4j.version>
+        <jackson.version>2.18.1</jackson.version>
     </properties>
 
     <dependencies>
@@ -27,6 +29,25 @@
             <groupId>org.mariadb.jdbc</groupId>
             <artifactId>mariadb-java-client</artifactId>
             <version>${mariadb.driver.version}</version>
+        </dependency>
+
+        <!-- LangChain4j: AI integration via Ollama -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j</artifactId>
+            <version>${langchain4j.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-ollama</artifactId>
+            <version>${langchain4j.version}</version>
+        </dependency>
+
+        <!-- JSON parsing of the model's structured card-generation response -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
         </dependency>
 
         <!-- JUnit 5 -->
