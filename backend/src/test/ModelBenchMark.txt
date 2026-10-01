@@ -1,0 +1,94 @@
+=== llama3.2:1b ===(image: 1,3GB)
+TEST 1
+sendPlayerPrompt               10558ms -> This small, furry creature is a popular companion animal known for its soft, cuddly appearance and distinctive vocalizations. It has a rounded body, short legs, and a prehensile, soft appendage that it uses to grasp and manipulate objects. Its ears are relatively small and rounded, and it has a distinctive, melodious vocalization that sounds like a gentle, soothing "mreeeoow."
+
+This creature is often kept as a beloved companion by families and individuals alike, and it is known for its affectionate and playful nature. It is a relatively low-maintenance animal, requiring only a moderate amount of attention and care to stay happy and healthy. Despite its small size, this creature is surprisingly resilient and can thrive in a variety of environments, making it a popular choice for people living in apartments or homes with limited space.
+generateTabuTasks(EASY)         4548ms -> [TabuTaskDTO[word=red, forbiddenWords=[blue, green, yellow, orange, purple]], TabuTaskDTO[word=orange, forbiddenWords=[red, yellow, pink, brown, black]], TabuTaskDTO[word=purple, forbiddenWords=[pink, brown, gray, white, black]]]
+generateTabuTasks(HARD)        FAILED after 5081ms: AI model returned malformed JSON for tabu tasks: [{"word": "perplexed", "forbiddenWords": ["can", "frustrated", "confused", "flustered", "exasperated"]}, {"word": "irritated", "forbiddenWords": ["calm", "soothing", "peaceful", "gentle", "tolerant"]}, {"word": "disheartened", "forbiddenWords": ["encouraged", "motivated", "inspired", "empowered", "enthusiastic"]}
+
+TEST 2
+=== llama3.2:1b ===
+sendPlayerPrompt                3547ms -> This small, fluffy creature with a soft and silky coat is a popular household companion. It has a distinctive vocalization that is often a loud, clear "meow." When it speaks, it can be quite expressive, with a range of emotions and tones that are conveyed through its sounds. Despite its independence, this creature is known to form strong bonds with its human family members, often seeking attention and affection from them.
+generateTabuTasks(EASY)        FAILED after 3053ms: AI model returned malformed JSON for tabu tasks: [{"word": "red", "forbiddenWords": ["green", "blue", "yellow", "pink", "orange"]}, {"word": "yellow", "forbiddenWords": ["red", "green", "pink", "black", "white"]}, {"word": "blue", "forbiddenWords": ["yellow", "green", "orange", "purple", "pink"]}
+generateTabuTasks(HARD)        FAILED after 1516ms: AI model returned an incomplete tabu card: "irrational"
+
+TEST 3
+=== llama3.2:1b ===
+sendPlayerPrompt                3611ms -> This small, furry creature is a domesticated animal that is often kept as a companion. It has a soft, fluffy coat that comes in a variety of colors and patterns, and it is known for its distinctive vocalizations. When this animal is happy or excited, it will often let out a loud, high-pitched sound that can be quite startling. It's also quite affectionate and will often seek out attention and interaction from its human family members.
+generateTabuTasks(EASY)        FAILED after 4396ms: AI model returned malformed JSON for tabu tasks: [{"word": "pizza", "forbiddenWords": ["steak", "ice cream", "cereal", "bun", "muffin"]}, {"word": "soup", "forbiddenWords": ["sushi", "tart", "cake", "mocha", "fries"]}, {"word": "cake", "forbiddenWords": ["pizza", "soup", "ice cream", "burger", "muffin"]}
+generateTabuTasks(HARD)        FAILED after 2090ms: AI model returned an incomplete tabu card: "desires"
+
+
+=== llama3.2:3b ===
+TEST 1
+sendPlayerPrompt               15115ms -> Imagine a small, adorable creature that is typically furry and soft to the touch. It has large, round eyes and pointed ears that perk up when it senses its surroundings. This little ball of fluff is known for its affectionate nature and loves to be held and cuddled.
+
+When it's happy or wants attention, it lets out a high-pitched, ear-piercing sound that's often described as a mix between a cry and a laugh. It's a sound that can be quite endearing and has a way of winning hearts.
+
+This little creature is also known for its love of sleep, often curling up in cozy little balls and snoozing the day away. Despite its love of napping, it's always up for an adventure and can be quite playful when it feels like it.
+generateTabuTasks(EASY)         7625ms -> [TabuTaskDTO[word=chair, forbiddenWords=[stool, table, desk, bed, sofa]], TabuTaskDTO[word=book, forbiddenWords=[paper, pen, paperback, hardcover, magazine]], TabuTaskDTO[word=phone, forbiddenWords=[computer, tablet, keyboard, mouse, gadget]]]
+generateTabuTasks(HARD)         8140ms -> [TabuTaskDTO[word=Bolshevik, forbiddenWords=[Socialist, Communist, Russian, Revolutionary, Marxist]], TabuTaskDTO[word=Napoleonic, forbiddenWords=[French, Empire, Warrior, Conqueror, Dictator]], TabuTaskDTO[word=Treaty, forbiddenWords=[Peace, End, War, Germany, Versailles]]]
+
+TEST 2
+=== llama3.2:3b === (image wieght 2GB)
+sendPlayerPrompt                7091ms -> Imagine a small, adorable creature with soft, fluffy fur that is typically gray or brown in color. This tiny companion has large, round eyes and a cute nose, and is known for making a distinctive sound that is often associated with a feline vocalization. They are known to be playful, affectionate, and enjoy being cuddled and pampered. They are also notorious for their mischievous behavior, such as knocking over small objects or chasing after strings. Despite their small size, they can be quite energetic and entertaining to watch.
+generateTabuTasks(EASY)         7096ms -> [TabuTaskDTO[word=Red, forbiddenWords=[Pink, Orange, Purple, Brown, Black]], TabuTaskDTO[word=Blue, forbiddenWords=[Green, Yellow, Purple, Turquoise, Silver]], TabuTaskDTO[word=Yellow, forbiddenWords=[Orange, Green, Brown, Golden, White]]]
+generateTabuTasks(HARD)         6915ms -> [TabuTaskDTO[word=Reign of Terror, forbiddenWords=[governance, bloodshed, revolution, dictatorship, executions]], TabuTaskDTO[word=Fall of Constantinople, forbiddenWords=[conquest, empire, byzantine, ottoman, imperial]], TabuTaskDTO[word=Black Death Pandemic, forbiddenWords=[epidemic, plague, fever, depopulation, outbreak]]]
+
+TEST 3
+=== llama3.2:3b ===
+sendPlayerPrompt                9181ms -> This small, furry creature is a popular companion animal known for its playful and affectionate nature. It has a compact, rounded body covered in soft, fluffy fur that comes in a variety of colors and patterns. When it wants attention or is happy to see you, it lets out a high-pitched sound that is often imitated by humans as "meeee-ow."
+
+This little friend loves to curl up in laps, chase toys, and snuggle up in cozy blankets. It is a relatively low-maintenance companion that is easy to care for and can thrive in a variety of living situations. Despite its small size, it can be quite vocal and demanding of attention, but its charming personality and adorable appearance make it a beloved companion for many families.
+generateTabuTasks(EASY)         5369ms -> [TabuTaskDTO[word=chair, forbiddenWords=[big, heavy, furniture, sit, table]], TabuTaskDTO[word=phone, forbiddenWords=[call, small, screen, text, device]], TabuTaskDTO[word=book, forbiddenWords=[read, paper, paperback, story, binding]]]
+generateTabuTasks(HARD)         6655ms -> [TabuTaskDTO[word=reformation, forbiddenWords=[protestant, christian, german, 16th, revelation]], TabuTaskDTO[word=treaty, forbiddenWords=[napoleonic, peace, paris, 1815, surrender]], TabuTaskDTO[word=conquest, forbiddenWords=[mughal, indian, emperor, afghan, empire]]]
+
+
+
+=== qwen2.5:1.5b ===(image:986 MB)
+TEST 1
+sendPlayerPrompt                3282ms -> A small, fluffy, white kitten with a round, expressive face that says "meow" in a high-pitched, chirpy voice.
+generateTabuTasks(EASY)         1577ms -> [TabuTaskDTO[word=chair, forbiddenWords=[stool, seat, table, bed, lamp]]]
+generateTabuTasks(HARD)         1660ms -> [TabuTaskDTO[word=one fell swoop, forbiddenWords=[get, catch, take, pull, pull in]]]
+
+TEST 2
+=== qwen2.5:1.5b ===
+sendPlayerPrompt                 862ms -> A tiny, fluffy little rabbit says "meow" with its soft, twitchy ears.
+generateTabuTasks(EASY)         1657ms -> [TabuTaskDTO[word=pizza, forbiddenWords=[cheese, soda, vegetable, drinks, sausage]]]
+generateTabuTasks(HARD)        FAILED after 3204ms: AI model returned malformed JSON for tabu tasks: [{"word": "Declaration", "forbiddenWords": ["announce", "publish", "release", "make", "issue"]},
+ {"word": "Assassination", "forbiddenWords": ["kill", "murder", "destruction", "eliminate", "defeat"]},
+ {"word": "Invasion", "forbiddenWords": ["attack", "war", "conquest", "capture", "expansion"]}
+
+TEST 3
+=== qwen2.5:1.5b ===
+sendPlayerPrompt                 971ms -> A fluffy, white kitten with big, expressive eyes says "Meow" when it wants attention or food.
+generateTabuTasks(EASY)          837ms -> [TabuTaskDTO[word=apple, forbiddenWords=[pie, green, healthy, sweet, fruit]]]
+generateTabuTasks(HARD)        FAILED after 2979ms: AI model returned malformed JSON for tabu tasks: [{"word": "algorithm", "forbiddenWords": ["rule", "process", "method", "algorithm", "procedure"]},
+{"word": "algorithm", "forbiddenWords": ["instruction", "programming", "software", "algorithm", "procedure"]},
+{"word": "algorithm", "forbiddenWords": ["code", "syntax", "function", "algorithm", "procedure"]}
+
+
+=== gemma2:2b === (image: 1.6GB)
+TEST 1
+sendPlayerPrompt                8212ms -> This creature is a ball of soft, fuzzy energy, its fur the color of sunset embers.  It scurries around, its tiny claws scuttling on smooth surfaces.  Its eyes are large and curious, constantly blinking.  When you get close, it emits a soft, insistent sound, like a tiny bell tinkling.  This sound, a sound so delicate and familiar, is the only language it needs.
+
+generateTabuTasks(EASY)         5872ms -> [TabuTaskDTO[word=cat, forbiddenWords=[dog, tiger, lion, elephant, snake]], TabuTaskDTO[word=bird, forbiddenWords=[fish, lizard, frog, bee, butterfly]], TabuTaskDTO[word=cow, forbiddenWords=[pig, horse, sheep, goat, chicken]]]
+generateTabuTasks(HARD)         6582ms -> [TabuTaskDTO[word=FrenchRevolution, forbiddenWords=[Modern, Political, War, American, Revolution]], TabuTaskDTO[word=WorldWarII, forbiddenWords=[Cold, World, World, Conflict, Great]], TabuTaskDTO[word=ColdWar, forbiddenWords=[Summer, Love, Ice, Peace, Revolution]]]
+
+TEST 2
+=== gemma2:2b ===
+sendPlayerPrompt                6231ms -> The tiny creature, with a fluffy coat the color of sunshine, would sit on your lap, its big, round eyes sparkling with mischief.  It would wiggle its little body with a purr like a tiny engine, before suddenly erupting into a series of chirps and trills.  Then, a loud, assertive "RR-RR-CHOO!" would fill the air.
+
+This delightful creature, with its charm and its expressive voice, was the perfect companion for quiet evenings and rambunctious play.
+
+generateTabuTasks(EASY)         6242ms -> [TabuTaskDTO[word=apple, forbiddenWords=[banana, grapefruit, orange, lemon, mango]], TabuTaskDTO[word=sandwich, forbiddenWords=[pizza, burger, hotdog, pasta, salad]], TabuTaskDTO[word=milk, forbiddenWords=[water, juice, soda, tea, coffee]]]
+generateTabuTasks(HARD)         6496ms -> [TabuTaskDTO[word=Convolutional, forbiddenWords=[Image, Pixel, Color, Light, Transparency]], TabuTaskDTO[word=Algorithm, forbiddenWords=[Solution, Problem, Think, Research, Experiment]], TabuTaskDTO[word=Encryption, forbiddenWords=[Password, Secure, Code, Security, System]]]
+
+TEST 3
+=== gemma2:2b ===
+sendPlayerPrompt                5511ms -> Little puffs of fluff, with eyes like golden coins, this creature would greet you with a soft, "Chirp-chirp!"
+
+Their playful nature would bubble over in bursts of energy, darting from place to place, then settling for a snuggle on your lap.  Their voice, a tiny symphony of trills and chirps, would fill the room as they demanded attention, and you couldn't help but give in to their adorable charm.
+
+generateTabuTasks(EASY)         4972ms -> [TabuTaskDTO[word=apple, forbiddenWords=[orange, grape, banana, chair, house]], TabuTaskDTO[word=pizza, forbiddenWords=[soup, sandwich, cake, pasta, salad]], TabuTaskDTO[word=chocolate, forbiddenWords=[milk, coffee, sugar, water, cheese]]]
+generateTabuTasks(HARD)         6011ms -> [TabuTaskDTO[word=Justice, forbiddenWords=[Money, Lawsuit, Order, Freedom, Crime]], TabuTaskDTO[word=Truth, forbiddenWords=[Fiction, Illusion, Reality, Lie, Promise]], TabuTaskDTO[word=Peace, forbiddenWords=[War, Conflict, Chaos, Battle, Storm]]]
