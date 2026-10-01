@@ -12,6 +12,11 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      ollama:
+        image: ollama/ollama:latest
+        ports:
+          - 11434:11434
     steps:
       - uses: actions/checkout@v5
 
@@ -21,6 +26,9 @@ jobs:
           distribution: temurin
           java-version: '23'
           cache: maven
+
+      - name: Pull Ollama model
+        run: curl -X POST http://localhost:11434/api/pull -d '{"name":"llama3.2:1b"}'
 
       - name: Run tests and generate coverage report
         run: mvn -B clean install site -P test

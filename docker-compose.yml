@@ -13,5 +13,15 @@ services:
       - mariadb-data:/var/lib/mysql
       - ./backend/src/main/resources/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
 
+  ollama:
+    image: ollama/ollama:latest
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    entrypoint: [ "sh", "-c", "ollama serve & sleep 2 && ollama pull llama3.2:3b && wait" ]
+
 volumes:
   mariadb-data:
+  ollama-data:
