@@ -14,6 +14,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -107,5 +108,19 @@ class SolutionAttemptDaoImplTest extends AbstractDaoIntegrationTest {
     @Test
     void deleteThrowsWhenAttemptMissing() {
         assertThrows(EntityNotFoundException.class, () -> solutionAttemptDao.delete(UUID.randomUUID()));
+    }
+
+    @Test
+    void findByIdWithCreatorlessRoundReturnsNullCreator() {
+        Round round = roundDao.create(new Round(null, LocalDateTime.now(), null, Round.Difficulty.HARD, true));
+        TabuWord tabuWord = tabuWordDao.create(new TabuWord(null, "Elephant", List.of("1", "2", "3", "4", "5"), 0, round));
+        Player player = createPlayer();
+        SolutionAttempt created = solutionAttemptDao.create(
+                new SolutionAttempt(null, false, LocalDateTime.now(), "p", "r", player, tabuWord));
+
+        Optional<SolutionAttempt> found = solutionAttemptDao.findById(created.id());
+
+        assertTrue(found.isPresent());
+        assertNull(found.get().tabuWord().round().creator());
     }
 }

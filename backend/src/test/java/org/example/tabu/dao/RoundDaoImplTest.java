@@ -1,5 +1,6 @@
 package org.example.tabu.dao;
 
+import org.example.tabu.exception.BusinessRuleViolationException;
 import org.example.tabu.exception.EntityNotFoundException;
 import org.example.tabu.model.Player;
 import org.example.tabu.model.Round;
@@ -80,5 +81,22 @@ class RoundDaoImplTest extends AbstractDaoIntegrationTest {
     @Test
     void deleteThrowsWhenRoundMissing() {
         assertThrows(EntityNotFoundException.class, () -> roundDao.delete(UUID.randomUUID()));
+    }
+
+    @Test
+    void createThrowsBusinessRuleViolationWhenCreatorDoesNotExist() {
+        Player ghostCreator = new Player(UUID.randomUUID(), "Ghost");
+
+        assertThrows(BusinessRuleViolationException.class, () -> roundDao.create(newRound(ghostCreator)));
+    }
+
+    @Test
+    void createWithExplicitIdUsesProvidedId() {
+        UUID explicitId = UUID.randomUUID();
+        Round round = new Round(explicitId, LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS), null, Round.Difficulty.EASY, false);
+
+        Round created = roundDao.create(round);
+
+        assertEquals(explicitId, created.id());
     }
 }

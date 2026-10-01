@@ -1,5 +1,6 @@
 package org.example.tabu.dao;
 
+import org.example.tabu.exception.BusinessRuleViolationException;
 import org.example.tabu.exception.EntityNotFoundException;
 import org.example.tabu.model.Player;
 import org.example.tabu.model.Round;
@@ -12,6 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -84,5 +86,32 @@ class TabuWordDaoImplTest extends AbstractDaoIntegrationTest {
     @Test
     void deleteThrowsWhenTabuWordMissing() {
         assertThrows(EntityNotFoundException.class, () -> tabuWordDao.delete(UUID.randomUUID()));
+    }
+
+    @Test
+    void createThrowsBusinessRuleViolationWhenRoundDoesNotExist() {
+        Round ghostRound = new Round(UUID.randomUUID(), LocalDateTime.now(), null, Round.Difficulty.MIDDLE, false);
+        TabuWord word = new TabuWord(null, "Ghost", List.of("1", "2", "3", "4", "5"), 0, ghostRound);
+
+        assertThrows(BusinessRuleViolationException.class, () -> tabuWordDao.create(word));
+    }
+
+    @Test
+    void parseJsonArrayHandlesNullEmptyAndEscapes() {
+        assertEquals(List.of(), TabuWordDaoImpl.parseJsonArray(null));
+        assertEquals(List.of(), TabuWordDaoImpl.parseJsonArray("[]"));
+        assertEquals(List.of("a\\b", "c\"d"), TabuWordDaoImpl.parseJsonArray("[\"a\\\\b\",\"c\\\"d\"]"));
+    }
+
+    @Test
+    void createAndFindByIdRoundTripsForbiddenWordsWithCreatorlessRound() {
+        Round round = roundDao.create(new Round(null, LocalDateTime.now(), null, Round.Difficulty.MIDDLE, false));
+        TabuWord word = new TabuWord(null, "Elephant", List.of("1", "2", "3", "4", "5"), 0, round);
+
+        TabuWord created = tabuWordDao.create(word);
+
+        Optional<TabuWord> found = tabuWordDao.findById(created.id());
+        assertTrue(found.isPresent());
+        assertNull(found.get().round().creator());
     }
 }
