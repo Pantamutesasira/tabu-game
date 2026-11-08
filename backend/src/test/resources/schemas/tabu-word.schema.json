@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "TabuWord",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "word": { "type": "string" },
+    "forbiddenWords": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "roundIndex": { "type": "integer" },
+    "roundId": { "type": "string" }
+  },
+  "required": ["id", "word", "forbiddenWords", "roundIndex", "roundId"],
+  "additionalProperties": false
+}

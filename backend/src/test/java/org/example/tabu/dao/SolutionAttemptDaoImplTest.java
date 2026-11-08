@@ -111,6 +111,82 @@ class SolutionAttemptDaoImplTest extends AbstractDaoIntegrationTest {
     }
 
     @Test
+    void countAttemptsIsZeroInitiallyAndIncrementsAfterCreate() {
+        Player player = createPlayer();
+        TabuWord tabuWord = createTabuWord();
+
+        assertEquals(0, solutionAttemptDao.countAttempts(player.id(), tabuWord.id()));
+
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p1", "r1", player, tabuWord));
+        assertEquals(1, solutionAttemptDao.countAttempts(player.id(), tabuWord.id()));
+
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p2", "r2", player, tabuWord));
+        assertEquals(2, solutionAttemptDao.countAttempts(player.id(), tabuWord.id()));
+    }
+
+    @Test
+    void findByFilterReturnsAllAttemptsWhenNoFilterGiven() {
+        Player playerA = createPlayer();
+        Player playerB = createPlayer();
+        TabuWord tabuWordA = createTabuWord();
+        TabuWord tabuWordB = createTabuWord();
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p1", "r1", playerA, tabuWordA));
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p2", "r2", playerB, tabuWordB));
+
+        List<SolutionAttempt> all = solutionAttemptDao.findByFilter(null, null);
+
+        assertEquals(2, all.size());
+    }
+
+    @Test
+    void findByFilterByPlayerIdOnlyReturnsThatPlayersAttempts() {
+        Player playerA = createPlayer();
+        Player playerB = createPlayer();
+        TabuWord tabuWordA = createTabuWord();
+        TabuWord tabuWordB = createTabuWord();
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p1", "r1", playerA, tabuWordA));
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p2", "r2", playerB, tabuWordB));
+
+        List<SolutionAttempt> byPlayerA = solutionAttemptDao.findByFilter(playerA.id(), null);
+
+        assertEquals(1, byPlayerA.size());
+        assertEquals(playerA.id(), byPlayerA.get(0).player().id());
+    }
+
+    @Test
+    void findByFilterByRoundIdOnlyReturnsThatRoundsAttempts() {
+        Player playerA = createPlayer();
+        Player playerB = createPlayer();
+        TabuWord tabuWordA = createTabuWord();
+        TabuWord tabuWordB = createTabuWord();
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p1", "r1", playerA, tabuWordA));
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p2", "r2", playerB, tabuWordB));
+
+        List<SolutionAttempt> byRoundA = solutionAttemptDao.findByFilter(null, tabuWordA.round().id());
+
+        assertEquals(1, byRoundA.size());
+        assertEquals(tabuWordA.round().id(), byRoundA.get(0).tabuWord().round().id());
+    }
+
+    @Test
+    void findByFilterByPlayerIdAndRoundIdCombinesBothFilters() {
+        Player playerA = createPlayer();
+        Player playerB = createPlayer();
+        TabuWord tabuWordA = createTabuWord();
+        TabuWord tabuWordB = createTabuWord();
+        // playerA attempts on both rounds' tabu words, playerB only on tabuWordB's round.
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p1", "r1", playerA, tabuWordA));
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p2", "r2", playerA, tabuWordB));
+        solutionAttemptDao.create(new SolutionAttempt(null, false, LocalDateTime.now(), "p3", "r3", playerB, tabuWordB));
+
+        List<SolutionAttempt> combined = solutionAttemptDao.findByFilter(playerA.id(), tabuWordB.round().id());
+
+        assertEquals(1, combined.size());
+        assertEquals(playerA.id(), combined.get(0).player().id());
+        assertEquals(tabuWordB.round().id(), combined.get(0).tabuWord().round().id());
+    }
+
+    @Test
     void findByIdWithCreatorlessRoundReturnsNullCreator() {
         Round round = roundDao.create(new Round(null, LocalDateTime.now(), null, Round.Difficulty.HARD, true));
         TabuWord tabuWord = tabuWordDao.create(new TabuWord(null, "Elephant", List.of("1", "2", "3", "4", "5"), 0, round));

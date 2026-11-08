@@ -89,6 +89,7 @@ public class TabuWordDaoImpl implements TabuWordDao {
         }
     }
 
+    @Override
     public List<TabuWord> findByRoundId(UUID roundId) {
         String sql = SELECT_BASE + " WHERE t.round_id = ? ORDER BY t.round_index";
         List<TabuWord> words = new ArrayList<>();

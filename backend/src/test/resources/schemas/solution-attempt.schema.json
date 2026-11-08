@@ -1,0 +1,16 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "SolutionAttempt",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "solved": { "type": "boolean" },
+    "submittedAt": { "type": "string" },
+    "prompt": { "type": "string" },
+    "aiResponse": { "type": ["string", "null"] },
+    "playerId": { "type": "string" },
+    "tabuWordId": { "type": "string" }
+  },
+  "required": ["id", "solved", "submittedAt", "prompt", "playerId", "tabuWordId"],
+  "additionalProperties": false
+}

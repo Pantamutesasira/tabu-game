@@ -80,6 +80,45 @@ public class SolutionAttemptDaoImpl implements SolutionAttemptDao {
         }
     }
 
+    @Override
+    public int countAttempts(UUID playerId, UUID tabuWordId) {
+        try (Connection connection = connectionFactory.createConnection()) {
+            return countAttempts(connection, playerId, tabuWordId);
+        } catch (SQLException e) {
+            throw new DaoException("Failed to count solution attempts", e);
+        }
+    }
+
+    @Override
+    public List<SolutionAttempt> findByFilter(UUID playerId, UUID roundId) {
+        StringBuilder sql = new StringBuilder(SELECT_BASE).append(" WHERE 1=1");
+        List<String> params = new ArrayList<>();
+        if (playerId != null) {
+            sql.append(" AND sa.player_id = ?");
+            params.add(playerId.toString());
+        }
+        if (roundId != null) {
+            sql.append(" AND r.id = ?");
+            params.add(roundId.toString());
+        }
+
+        List<SolutionAttempt> attempts = new ArrayList<>();
+        try (Connection connection = connectionFactory.createConnection();
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            for (int i = 0; i < params.size(); i++) {
+                statement.setString(i + 1, params.get(i));
+            }
+            try (ResultSet rs = statement.executeQuery()) {
+                while (rs.next()) {
+                    attempts.add(mapRow(rs));
+                }
+            }
+            return attempts;
+        } catch (SQLException e) {
+            throw new DaoException("Failed to find solution attempts by filter", e);
+        }
+    }
+
     private int countAttempts(Connection connection, UUID playerId, UUID tabuWordId) throws SQLException {
         String sql = "SELECT COUNT(*) FROM solution_attempts WHERE player_id = ? AND tabu_word_id = ?";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {

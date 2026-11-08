@@ -22,6 +22,17 @@ services:
       - ollama-data:/root/.ollama
     entrypoint: [ "sh", "-c", "ollama serve & sleep 2 && ollama pull llama3.2:3b && wait" ]
 
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mariadb
+      - ollama
+
 volumes:
   mariadb-data:
   ollama-data:

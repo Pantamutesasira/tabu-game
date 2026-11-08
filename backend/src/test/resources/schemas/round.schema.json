@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Round",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string" },
+    "createdAt": { "type": "string" },
+    "creatorId": { "type": ["string", "null"] },
+    "difficulty": { "type": "string", "enum": ["EASY", "MIDDLE", "HARD"] },
+    "active": { "type": "boolean" }
+  },
+  "required": ["id", "createdAt", "difficulty", "active"],
+  "additionalProperties": false
+}

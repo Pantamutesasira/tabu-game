@@ -104,6 +104,18 @@ class TabuWordDaoImplTest extends AbstractDaoIntegrationTest {
     }
 
     @Test
+    void findByRoundIdIsAccessibleViaTheDaoInterfaceType() {
+        Round round = createRound();
+        tabuWordDao.create(new TabuWord(null, "First", List.of("1", "2", "3", "4", "5"), 0, round));
+        tabuWordDao.create(new TabuWord(null, "Second", List.of("1", "2", "3", "4", "5"), 1, round));
+
+        TabuWordDao daoAsInterface = tabuWordDao;
+        List<TabuWord> words = daoAsInterface.findByRoundId(round.id());
+
+        assertEquals(2, words.size());
+    }
+
+    @Test
     void createAndFindByIdRoundTripsForbiddenWordsWithCreatorlessRound() {
         Round round = roundDao.create(new Round(null, LocalDateTime.now(), null, Round.Difficulty.MIDDLE, false));
         TabuWord word = new TabuWord(null, "Elephant", List.of("1", "2", "3", "4", "5"), 0, round);
