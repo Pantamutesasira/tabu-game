@@ -1,4 +1,14 @@
-<script setup lang="ts"></script>
+<script setup lang="ts">
+import { onMounted } from 'vue'
+import { usePlayerStore } from '@/stores/player'
+import PlayerNamePrompt from '@/components/PlayerNamePrompt.vue'
+
+const playerStore = usePlayerStore()
+
+onMounted(() => {
+  playerStore.resolveFromStorage()
+})
+</script>
 
 <template>
   <div class="min-h-screen bg-surface pb-[env(safe-area-inset-bottom)]">
@@ -11,7 +21,10 @@
     </header>
 
     <main class="mx-auto max-w-screen-sm px-4 py-5 sm:max-w-screen-md">
-      <RouterView />
+      <template v-if="playerStore.isReady">
+        <PlayerNamePrompt v-if="!playerStore.currentPlayer" />
+        <RouterView v-else />
+      </template>
     </main>
   </div>
 </template>
