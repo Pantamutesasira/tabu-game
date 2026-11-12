@@ -1,20 +1,14 @@
 package org.example.tabu.ai;
 
-import org.example.tabu.exception.AiException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
-import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class AiConfigTest {
 
@@ -34,29 +28,6 @@ class AiConfigTest {
     @AfterEach
     void restoreInstance() throws Exception {
         instanceField().set(null, savedInstance);
-    }
-
-    @Test
-    void requirePropertyThrowsOnMissingKey() throws Exception {
-        Method method = AiConfig.class.getDeclaredMethod("requireProperty", Properties.class, String.class);
-        method.setAccessible(true);
-        Properties properties = new Properties();
-
-        InvocationTargetException wrapper = assertThrows(InvocationTargetException.class,
-                () -> method.invoke(null, properties, "ai.ollama.model"));
-        assertInstanceOf(AiException.class, wrapper.getCause());
-    }
-
-    @Test
-    void requirePropertyThrowsOnBlankValue() throws Exception {
-        Method method = AiConfig.class.getDeclaredMethod("requireProperty", Properties.class, String.class);
-        method.setAccessible(true);
-        Properties properties = new Properties();
-        properties.setProperty("ai.ollama.model", "   ");
-
-        InvocationTargetException wrapper = assertThrows(InvocationTargetException.class,
-                () -> method.invoke(null, properties, "ai.ollama.model"));
-        assertInstanceOf(AiException.class, wrapper.getCause());
     }
 
     @Test

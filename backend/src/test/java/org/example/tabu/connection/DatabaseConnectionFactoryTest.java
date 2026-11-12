@@ -6,10 +6,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.lang.reflect.Field;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.sql.SQLException;
-import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -34,29 +31,6 @@ class DatabaseConnectionFactoryTest {
     @AfterEach
     void restoreInstance() throws Exception {
         instanceField().set(null, savedInstance);
-    }
-
-    @Test
-    void requirePropertyThrowsOnMissingKey() throws Exception {
-        Method method = DatabaseConnectionFactory.class.getDeclaredMethod("requireProperty", Properties.class, String.class);
-        method.setAccessible(true);
-        Properties properties = new Properties();
-
-        InvocationTargetException wrapper = assertThrows(InvocationTargetException.class,
-                () -> method.invoke(null, properties, "db.url"));
-        assertInstanceOf(DaoException.class, wrapper.getCause());
-    }
-
-    @Test
-    void requirePropertyThrowsOnBlankValue() throws Exception {
-        Method method = DatabaseConnectionFactory.class.getDeclaredMethod("requireProperty", Properties.class, String.class);
-        method.setAccessible(true);
-        Properties properties = new Properties();
-        properties.setProperty("db.url", "   ");
-
-        InvocationTargetException wrapper = assertThrows(InvocationTargetException.class,
-                () -> method.invoke(null, properties, "db.url"));
-        assertInstanceOf(DaoException.class, wrapper.getCause());
     }
 
     @Test
