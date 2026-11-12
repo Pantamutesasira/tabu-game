@@ -1,5 +1,7 @@
 package org.example.tabu.rest;
 
+import org.example.tabu.model.Player;
+import org.example.tabu.model.Round;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -9,9 +11,8 @@ import io.javalin.router.JavalinDefaultRoutingApi;
 import org.example.tabu.ai.OllamaTabuAI;
 import org.example.tabu.ai.PromptValidator;
 import org.example.tabu.ai.TabuAI;
-import org.example.tabu.dao.PlayerDao;
+import org.example.tabu.dao.Dao;
 import org.example.tabu.dao.PlayerDaoImpl;
-import org.example.tabu.dao.RoundDao;
 import org.example.tabu.dao.RoundDaoImpl;
 import org.example.tabu.dao.SolutionAttemptDao;
 import org.example.tabu.dao.SolutionAttemptDaoImpl;
@@ -28,6 +29,9 @@ import org.example.tabu.rest.service.SolutionAttemptService;
 /** Statically start/stoppable REST API, per Sprint 2's testing requirement. */
 public final class Server {
 
+    /** Sprint 2: all endpoints live under http://localhost:8080/test/resources. */
+    public static final String BASE_PATH = "/test/resources";
+
     private static Javalin app;
 
     private Server() {
@@ -43,17 +47,17 @@ public final class Server {
             throw new IllegalStateException("Server already started");
         }
         // Javalin 7 requires all route/exception registration to happen on config.routes
-        // inside the Javalin.create(...) block - there is no app.get/post/exception anymore.
         app = Javalin.create(config -> {
             ObjectMapper mapper = new ObjectMapper()
                     .registerModule(new JavaTimeModule())
                     .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
             config.jsonMapper(new JavalinJackson(mapper, false));
+            config.router.contextPath = BASE_PATH;
             config.bundledPlugins.enableCors(cors -> cors.addRule(rule -> rule.anyHost()));
             ApiExceptionMapper.register(config.routes);
             registerRoutes(config.routes, tabuAI);
             // The CORS plugin only adds response headers to already-matched routes; browsers still need
-            // a real OPTIONS endpoint to answer the preflight request Content-Type: application/json triggers.
+            // a matched route to answer the preflight OPTIONS request, so register a catch-all one.
             config.routes.options("/*", ctx -> ctx.status(200));
         });
         app.start(port);
@@ -67,8 +71,8 @@ public final class Server {
     }
 
     private static void registerRoutes(JavalinDefaultRoutingApi routes, TabuAI tabuAI) {
-        PlayerDao playerDao = new PlayerDaoImpl();
-        RoundDao roundDao = new RoundDaoImpl();
+        Dao<Player> playerDao = new PlayerDaoImpl();
+        Dao<Round> roundDao = new RoundDaoImpl();
         TabuWordDao tabuWordDao = new TabuWordDaoImpl();
         SolutionAttemptDao solutionAttemptDao = new SolutionAttemptDaoImpl();
 

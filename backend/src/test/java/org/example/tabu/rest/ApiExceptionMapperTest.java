@@ -1,8 +1,5 @@
 package org.example.tabu.rest;
 
-import io.restassured.RestAssured;
-import org.example.tabu.dao.AbstractDaoIntegrationTest;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -16,20 +13,11 @@ import static org.hamcrest.Matchers.equalTo;
  * Lightweight checks of {@link org.example.tabu.rest.exception.ApiExceptionMapper} paths
  * not already exercised incidentally by the resource-specific integration tests.
  */
-class ApiExceptionMapperTest extends AbstractDaoIntegrationTest {
-
-    private static final int PORT = 7005;
+class ApiExceptionMapperTest extends AbstractRestIntegrationTest {
 
     @BeforeAll
-    static void startServer() {
-        Server.start(PORT, new FakeTabuAI());
-        RestAssured.baseURI = "http://localhost";
-        RestAssured.port = PORT;
-    }
-
-    @AfterAll
-    static void stopServer() {
-        Server.stop();
+    static void setUpServer() {
+        startServer(new FakeTabuAI());
     }
 
     @Test
@@ -41,7 +29,16 @@ class ApiExceptionMapperTest extends AbstractDaoIntegrationTest {
                 .then()
                 .statusCode(400)
                 .body(matchesJsonSchemaInClasspath("schemas/error-response.schema.json"))
-                .body("error", equalTo("Malformed JSON request body"));
+                .body("error", equalTo("Ungültiger JSON-Body."));
+    }
+
+    @Test
+    void unknownRouteReturns404NotA500() {
+        given()
+                .when().get("/does-not-exist")
+                .then()
+                .statusCode(404)
+                .body(matchesJsonSchemaInClasspath("schemas/error-response.schema.json"));
     }
 
     @Test

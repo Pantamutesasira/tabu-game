@@ -1,8 +1,5 @@
 package org.example.tabu.rest;
 
-import io.restassured.RestAssured;
-import org.example.tabu.dao.AbstractDaoIntegrationTest;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -13,20 +10,11 @@ import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
 import static org.hamcrest.Matchers.equalTo;
 
-class PlayerRestIntegrationTest extends AbstractDaoIntegrationTest {
-
-    private static final int PORT = 7001;
+class PlayerRestIntegrationTest extends AbstractRestIntegrationTest {
 
     @BeforeAll
-    static void startServer() {
-        Server.start(PORT, new FakeTabuAI());
-        RestAssured.baseURI = "http://localhost";
-        RestAssured.port = PORT;
-    }
-
-    @AfterAll
-    static void stopServer() {
-        Server.stop();
+    static void setUpServer() {
+        startServer(new FakeTabuAI());
     }
 
     @Test
