@@ -12,17 +12,14 @@ export const useRoundsStore = defineStore('rounds', () => {
     rounds.value = await listRounds()
   }
 
-  async function startRound(creatorId: string, difficulty: Difficulty): Promise<RoundWithWords> {
-    const created = await createRound(creatorId, difficulty)
-    rounds.value.push(created)
-    return created
+  /** The round list view refetches on mount, so the new round is not added to the store here. */
+  function startRound(creatorId: string, difficulty: Difficulty): Promise<RoundWithWords> {
+    return createRound(creatorId, difficulty)
   }
 
+  /** `updateRound` only forwards the fields the backend accepts, so passing a RoundWithWords is fine. */
   async function activateRound(round: Round): Promise<void> {
-    const updated: Round = { ...round, active: true }
-    await updateRound(updated)
-    const index = rounds.value.findIndex((r) => r.id === round.id)
-    if (index !== -1) rounds.value[index] = updated
+    await updateRound({ ...round, active: true })
   }
 
   return { rounds, activeRounds, fetchRounds, startRound, activateRound }

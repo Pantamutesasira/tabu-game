@@ -1,4 +1,4 @@
-import { get, post, put, del } from './http'
+import { get, post, put } from './http'
 import type { Difficulty, Round, RoundWithWords } from './types'
 
 export function listRounds(): Promise<Round[]> {
@@ -14,9 +14,7 @@ export function createRound(creatorId: string, difficulty: Difficulty): Promise<
 }
 
 export function updateRound(round: Round): Promise<void> {
-  return put('/rounds', round)
-}
-
-export function deleteRound(id: string): Promise<void> {
-  return del(`/rounds/${id}`)
+  // PUT /rounds rejects unknown fields, so never forward tabuWords from a RoundWithWords
+  const { id, createdAt, creatorId, difficulty, active } = round
+  return put('/rounds', { id, createdAt, creatorId, difficulty, active })
 }

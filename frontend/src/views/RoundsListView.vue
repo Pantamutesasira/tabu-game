@@ -37,6 +37,9 @@ onMounted(async () => {
         <RouterLink :to="`/runden/${round.id}/spielen`">
           <BaseButton variant="secondary" class="w-full">Spielen</BaseButton>
         </RouterLink>
+        <RouterLink :to="`/runden/${round.id}/bestenliste`">
+          <BaseButton variant="ghost" class="w-full">Bestenliste</BaseButton>
+        </RouterLink>
       </BaseCard>
     </div>
   </div>

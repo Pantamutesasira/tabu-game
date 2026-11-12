@@ -17,6 +17,9 @@ onMounted(() => {
         <span class="text-xl font-semibold text-primary-600" style="font-family: var(--font-display)">
           Tabu-Spiel
         </span>
+        <nav class="ml-auto flex gap-4 text-sm font-medium text-ink-600">
+          <RouterLink to="/">Runden</RouterLink>
+        </nav>
       </div>
     </header>
 
