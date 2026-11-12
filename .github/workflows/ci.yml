@@ -12,11 +12,6 @@ jobs:
     defaults:
       run:
         working-directory: backend
-    services:
-      ollama:
-        image: ollama/ollama:latest
-        ports:
-          - 11434:11434
     steps:
       - uses: actions/checkout@v5
 
@@ -27,10 +22,10 @@ jobs:
           java-version: '23'
           cache: maven
 
-      - name: Pull Ollama model
-        run: curl -X POST http://localhost:11434/api/pull -d '{"name":"llama3.2:3b"}'
-
+      # Sprint 1a requires a 2 minute timeout. The live-Ollama tests are tagged "ai-integration"
+      # and excluded by default (see pom.xml), so the suite only needs MariaDB via Testcontainers.
       - name: Run tests and generate coverage report
+        timeout-minutes: 2
         run: mvn -B clean install site -P test
 
       - name: Upload JaCoCo Coverage Report

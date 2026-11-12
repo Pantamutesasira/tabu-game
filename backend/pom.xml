@@ -13,6 +13,7 @@
         <maven.compiler.source>23</maven.compiler.source>
         <maven.compiler.target>23</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <tests.excludedGroups>ai-integration</tests.excludedGroups>
 
         <junit.version>5.11.0</junit.version>
         <mariadb.driver.version>3.4.1</mariadb.driver.version>
@@ -90,12 +91,11 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- Logging implementation for Testcontainers -->
+        <!-- Logging implementation for Javalin/Jetty at runtime and Testcontainers in tests -->
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-simple</artifactId>
             <version>${slf4j.version}</version>
-            <scope>test</scope>
         </dependency>
 
         <!-- REST-assured: HTTP-level JUnit tests against the Javalin API -->
@@ -133,6 +133,11 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.0</version>
+                <configuration>
+                    <!-- Tests needing a live Ollama are opt-in:
+                         mvn test -Dtests.excludedGroups=none -Dgroups=ai-integration -->
+                    <excludedGroups>${tests.excludedGroups}</excludedGroups>
+                </configuration>
             </plugin>
 
             <!-- Builds an executable fat jar (REST server + all dependencies) for Docker packaging. -->
