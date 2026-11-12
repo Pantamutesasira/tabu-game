@@ -1,5 +1,6 @@
 package org.example.tabu.dao;
 
+import org.example.tabu.exception.BusinessRuleViolationException;
 import org.example.tabu.exception.EntityNotFoundException;
 import org.example.tabu.model.Player;
 import org.junit.jupiter.api.Test;
@@ -14,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PlayerDaoImplTest extends AbstractDaoIntegrationTest {
 
-    private final PlayerDao playerDao = new PlayerDaoImpl();
+    private final Dao<Player> playerDao = new PlayerDaoImpl();
 
     @Test
     void createAndFindById() {
@@ -24,6 +25,14 @@ class PlayerDaoImplTest extends AbstractDaoIntegrationTest {
 
         assertTrue(found.isPresent());
         assertEquals("Alice", found.get().name());
+    }
+
+    @Test
+    void createWithAnAlreadyUsedIdIsReportedAsBusinessRuleViolation() {
+        Player created = playerDao.create(new Player(null, "Alice"));
+
+        assertThrows(BusinessRuleViolationException.class,
+                () -> playerDao.create(new Player(created.id(), "Mallory")));
     }
 
     @Test

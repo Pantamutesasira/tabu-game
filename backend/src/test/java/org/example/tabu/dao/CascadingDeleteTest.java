@@ -14,50 +14,50 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CascadingDeleteTest extends AbstractDaoIntegrationTest {
 
-    private final PlayerDao playerDao = new PlayerDaoImpl();
-    private final RoundDao roundDao = new RoundDaoImpl();
+    private final Dao<Player> playerDao = new PlayerDaoImpl();
+    private final Dao<Round> roundDao = new RoundDaoImpl();
     private final TabuWordDao tabuWordDao = new TabuWordDaoImpl();
     private final SolutionAttemptDao solutionAttemptDao = new SolutionAttemptDaoImpl();
 
-    @Test
-    void deletingPlayerKeepsRoundsButDeletesTheirAttempts() {
+    /** A player who created a round with one card and made one attempt on it. */
+    private record Scenario(Player player, Round round, TabuWord tabuWord, SolutionAttempt attempt) {
+    }
+
+    private Scenario seed() {
         Player player = playerDao.create(new Player(null, "Alice"));
         Round round = roundDao.create(new Round(null, LocalDateTime.now(), player, Round.Difficulty.EASY, false));
         TabuWord tabuWord = tabuWordDao.create(new TabuWord(null, "Word", List.of("1", "2", "3", "4", "5"), 0, round));
         SolutionAttempt attempt = solutionAttemptDao.create(
                 new SolutionAttempt(null, false, LocalDateTime.now(), "p", "r", player, tabuWord));
+        return new Scenario(player, round, tabuWord, attempt);
+    }
 
-        playerDao.delete(player.id());
+    @Test
+    void deletingPlayerKeepsRoundsButDeletesTheirAttempts() {
+        Scenario s = seed();
 
-        Round survivingRound = roundDao.findById(round.id()).orElseThrow();
-        assertNull(survivingRound.creator());
-        assertTrue(solutionAttemptDao.findById(attempt.id()).isEmpty());
+        playerDao.delete(s.player().id());
+
+        assertNull(roundDao.findById(s.round().id()).orElseThrow().creator());
+        assertTrue(solutionAttemptDao.findById(s.attempt().id()).isEmpty());
     }
 
     @Test
     void deletingRoundDeletesItsWordsAndTheirAttempts() {
-        Player player = playerDao.create(new Player(null, "Alice"));
-        Round round = roundDao.create(new Round(null, LocalDateTime.now(), player, Round.Difficulty.EASY, false));
-        TabuWord tabuWord = tabuWordDao.create(new TabuWord(null, "Word", List.of("1", "2", "3", "4", "5"), 0, round));
-        SolutionAttempt attempt = solutionAttemptDao.create(
-                new SolutionAttempt(null, false, LocalDateTime.now(), "p", "r", player, tabuWord));
+        Scenario s = seed();
 
-        roundDao.delete(round.id());
+        roundDao.delete(s.round().id());
 
-        assertTrue(tabuWordDao.findById(tabuWord.id()).isEmpty());
-        assertTrue(solutionAttemptDao.findById(attempt.id()).isEmpty());
+        assertTrue(tabuWordDao.findById(s.tabuWord().id()).isEmpty());
+        assertTrue(solutionAttemptDao.findById(s.attempt().id()).isEmpty());
     }
 
     @Test
     void deletingTabuWordDeletesItsAttempts() {
-        Player player = playerDao.create(new Player(null, "Alice"));
-        Round round = roundDao.create(new Round(null, LocalDateTime.now(), player, Round.Difficulty.EASY, false));
-        TabuWord tabuWord = tabuWordDao.create(new TabuWord(null, "Word", List.of("1", "2", "3", "4", "5"), 0, round));
-        SolutionAttempt attempt = solutionAttemptDao.create(
-                new SolutionAttempt(null, false, LocalDateTime.now(), "p", "r", player, tabuWord));
+        Scenario s = seed();
 
-        tabuWordDao.delete(tabuWord.id());
+        tabuWordDao.delete(s.tabuWord().id());
 
-        assertTrue(solutionAttemptDao.findById(attempt.id()).isEmpty());
+        assertTrue(solutionAttemptDao.findById(s.attempt().id()).isEmpty());
     }
 }

@@ -1,145 +1,88 @@
 package org.example.tabu.dao;
 
 import org.example.tabu.connection.DatabaseConnectionFactory;
-import org.example.tabu.exception.BusinessRuleViolationException;
-import org.example.tabu.exception.DaoException;
-import org.example.tabu.exception.EntityNotFoundException;
 import org.example.tabu.model.Player;
 import org.example.tabu.model.Round;
 
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Timestamp;
-import java.sql.Types;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
-public class RoundDaoImpl implements RoundDao {
+public class RoundDaoImpl extends AbstractJdbcDao<Round> {
 
-    private static final String SELECT_BASE =
-            "SELECT r.id, r.created_at, r.difficulty, r.active, r.creator_id, p.name AS creator_name "
-                    + "FROM rounds r LEFT JOIN players p ON p.id = r.creator_id";
-
-    private final DatabaseConnectionFactory connectionFactory;
+    /**
+     * Columns and join needed to materialise a {@link Round} with its (nullable) creator. Shared with
+     * the tabu-word and solution-attempt queries, which expose the round under the alias {@code r}.
+     */
+    static final String ROUND_COLUMNS =
+            "r.id AS round_id, r.created_at AS round_created_at, r.difficulty AS round_difficulty, "
+                    + "r.active AS round_active, r.creator_id, c.name AS creator_name";
+    static final String JOIN_ROUND_CREATOR = " LEFT JOIN players c ON c.id = r.creator_id";
 
     public RoundDaoImpl() {
         this(DatabaseConnectionFactory.getInstance());
     }
 
     public RoundDaoImpl(DatabaseConnectionFactory connectionFactory) {
-        this.connectionFactory = connectionFactory;
+        super(connectionFactory, "Round", "Round references a creator that does not exist");
     }
 
     @Override
     public Round create(Round round) {
-        String sql = "INSERT INTO rounds (id, created_at, creator_id, difficulty, active) VALUES (?, ?, ?, ?, ?)";
-        UUID id = round.id() != null ? round.id() : UUID.randomUUID();
-        try (Connection connection = connectionFactory.createConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, id.toString());
-            statement.setTimestamp(2, Timestamp.valueOf(round.createdAt()));
-            if (round.creator() != null) {
-                statement.setString(3, round.creator().id().toString());
-            } else {
-                statement.setNull(3, Types.VARCHAR);
-            }
-            statement.setString(4, round.difficulty().name());
-            statement.setBoolean(5, round.active());
-            statement.executeUpdate();
-            return new Round(id, round.createdAt(), round.creator(), round.difficulty(), round.active());
-        } catch (SQLIntegrityConstraintViolationException e) {
-            throw new BusinessRuleViolationException("Round references a creator that does not exist", e);
-        } catch (SQLException e) {
-            throw new DaoException("Failed to create round", e);
-        }
-    }
-
-    @Override
-    public Optional<Round> findById(UUID id) {
-        String sql = SELECT_BASE + " WHERE r.id = ?";
-        try (Connection connection = connectionFactory.createConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, id.toString());
-            try (ResultSet rs = statement.executeQuery()) {
-                if (rs.next()) {
-                    return Optional.of(mapRow(rs));
-                }
-                return Optional.empty();
-            }
-        } catch (SQLException e) {
-            throw new DaoException("Failed to find round by id", e);
-        }
-    }
-
-    @Override
-    public List<Round> findAll() {
-        List<Round> rounds = new ArrayList<>();
-        try (Connection connection = connectionFactory.createConnection();
-             PreparedStatement statement = connection.prepareStatement(SELECT_BASE);
-             ResultSet rs = statement.executeQuery()) {
-            while (rs.next()) {
-                rounds.add(mapRow(rs));
-            }
-            return rounds;
-        } catch (SQLException e) {
-            throw new DaoException("Failed to find all rounds", e);
-        }
+        UUID id = idOrNew(round.id());
+        execute("INSERT INTO rounds (id, created_at, creator_id, difficulty, active) VALUES (?, ?, ?, ?, ?)", s -> {
+            s.setString(1, id.toString());
+            s.setTimestamp(2, Timestamp.valueOf(round.createdAt()));
+            setUuid(s, 3, creatorId(round));
+            s.setString(4, round.difficulty().name());
+            s.setBoolean(5, round.active());
+        });
+        return new Round(id, round.createdAt(), round.creator(), round.difficulty(), round.active());
     }
 
     @Override
     public Round update(Round round) {
-        String sql = "UPDATE rounds SET created_at = ?, creator_id = ?, difficulty = ?, active = ? WHERE id = ?";
-        try (Connection connection = connectionFactory.createConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setTimestamp(1, Timestamp.valueOf(round.createdAt()));
-            if (round.creator() != null) {
-                statement.setString(2, round.creator().id().toString());
-            } else {
-                statement.setNull(2, Types.VARCHAR);
-            }
-            statement.setString(3, round.difficulty().name());
-            statement.setBoolean(4, round.active());
-            statement.setString(5, round.id().toString());
-            int updated = statement.executeUpdate();
-            if (updated == 0) {
-                throw new EntityNotFoundException("Round", round.id());
-            }
-            return round;
-        } catch (SQLIntegrityConstraintViolationException e) {
-            throw new BusinessRuleViolationException("Round references a creator that does not exist", e);
-        } catch (SQLException e) {
-            throw new DaoException("Failed to update round", e);
-        }
+        requireUpdated(execute("UPDATE rounds SET created_at = ?, creator_id = ?, difficulty = ?, active = ? WHERE id = ?", s -> {
+            s.setTimestamp(1, Timestamp.valueOf(round.createdAt()));
+            setUuid(s, 2, creatorId(round));
+            s.setString(3, round.difficulty().name());
+            s.setBoolean(4, round.active());
+            s.setString(5, round.id().toString());
+        }), round.id());
+        return round;
     }
 
     @Override
-    public void delete(UUID id) {
-        String sql = "DELETE FROM rounds WHERE id = ?";
-        try (Connection connection = connectionFactory.createConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, id.toString());
-            int deleted = statement.executeUpdate();
-            if (deleted == 0) {
-                throw new EntityNotFoundException("Round", id);
-            }
-        } catch (SQLException e) {
-            throw new DaoException("Failed to delete round", e);
-        }
+    String selectBase() {
+        return "SELECT " + ROUND_COLUMNS + " FROM rounds r" + JOIN_ROUND_CREATOR;
     }
 
-    private Round mapRow(ResultSet rs) throws SQLException {
-        UUID id = UUID.fromString(rs.getString("id"));
-        String creatorIdStr = rs.getString("creator_id");
-        Player creator = null;
-        if (creatorIdStr != null) {
-            creator = new Player(UUID.fromString(creatorIdStr), rs.getString("creator_name"));
-        }
-        Round.Difficulty difficulty = Round.Difficulty.valueOf(rs.getString("difficulty"));
-        return new Round(id, rs.getTimestamp("created_at").toLocalDateTime(), creator, difficulty, rs.getBoolean("active"));
+    @Override
+    String idColumn() {
+        return "r.id";
+    }
+
+    @Override
+    String table() {
+        return "rounds";
+    }
+
+    @Override
+    Round mapRow(ResultSet rs) throws SQLException {
+        return mapRound(rs);
+    }
+
+    /** Maps the {@link #ROUND_COLUMNS} of the current row. */
+    static Round mapRound(ResultSet rs) throws SQLException {
+        String creatorId = rs.getString("creator_id");
+        Player creator = creatorId == null ? null : new Player(UUID.fromString(creatorId), rs.getString("creator_name"));
+        return new Round(UUID.fromString(rs.getString("round_id")),
+                rs.getTimestamp("round_created_at").toLocalDateTime(), creator,
+                Round.Difficulty.valueOf(rs.getString("round_difficulty")), rs.getBoolean("round_active"));
+    }
+
+    private static UUID creatorId(Round round) {
+        return round.creator() == null ? null : round.creator().id();
     }
 }

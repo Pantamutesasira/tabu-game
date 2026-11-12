@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class SolutionAttemptDaoImplTest extends AbstractDaoIntegrationTest {
 
-    private final PlayerDao playerDao = new PlayerDaoImpl();
-    private final RoundDao roundDao = new RoundDaoImpl();
+    private final Dao<Player> playerDao = new PlayerDaoImpl();
+    private final Dao<Round> roundDao = new RoundDaoImpl();
     private final TabuWordDao tabuWordDao = new TabuWordDaoImpl();
     private final SolutionAttemptDao solutionAttemptDao = new SolutionAttemptDaoImpl();
 

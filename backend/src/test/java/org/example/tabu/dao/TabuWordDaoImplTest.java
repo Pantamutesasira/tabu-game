@@ -1,6 +1,7 @@
 package org.example.tabu.dao;
 
 import org.example.tabu.exception.BusinessRuleViolationException;
+import org.example.tabu.exception.DaoException;
 import org.example.tabu.exception.EntityNotFoundException;
 import org.example.tabu.model.Player;
 import org.example.tabu.model.Round;
@@ -19,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class TabuWordDaoImplTest extends AbstractDaoIntegrationTest {
 
-    private final PlayerDao playerDao = new PlayerDaoImpl();
-    private final RoundDao roundDao = new RoundDaoImpl();
+    private final Dao<Player> playerDao = new PlayerDaoImpl();
+    private final Dao<Round> roundDao = new RoundDaoImpl();
     private final TabuWordDao tabuWordDao = new TabuWordDaoImpl();
 
     private Round createRound() {
@@ -40,6 +41,16 @@ class TabuWordDaoImplTest extends AbstractDaoIntegrationTest {
         assertEquals("Elephant", found.get().word());
         assertEquals(List.of("Trunk", "Grey", "Africa", "Zoo", "Tusk"), found.get().forbiddenWords());
         assertEquals(round.id(), found.get().round().id());
+    }
+
+    @Test
+    void forbiddenWordsWithQuotesNewlinesCommasAndUnicodeSurviveTheJsonColumn() {
+        Round round = createRound();
+        List<String> awkward = List.of("say \"hi\"", "line1\nline2", "tab\there", "a,b", "back\\slash", "Käse");
+
+        TabuWord created = tabuWordDao.create(new TabuWord(null, "Word", awkward, 0, round));
+
+        assertEquals(awkward, tabuWordDao.findById(created.id()).orElseThrow().forbiddenWords());
     }
 
     @Test
@@ -97,10 +108,14 @@ class TabuWordDaoImplTest extends AbstractDaoIntegrationTest {
     }
 
     @Test
-    void parseJsonArrayHandlesNullEmptyAndEscapes() {
-        assertEquals(List.of(), TabuWordDaoImpl.parseJsonArray(null));
-        assertEquals(List.of(), TabuWordDaoImpl.parseJsonArray("[]"));
-        assertEquals(List.of("a\\b", "c\"d"), TabuWordDaoImpl.parseJsonArray("[\"a\\\\b\",\"c\\\"d\"]"));
+    void fromJsonHandlesEmptyListAndEscapes() {
+        assertEquals(List.of(), AbstractJdbcDao.fromJson("[]"));
+        assertEquals(List.of("a\\b", "c\"d"), AbstractJdbcDao.fromJson("[\"a\\\\b\",\"c\\\"d\"]"));
+    }
+
+    @Test
+    void fromJsonRejectsStoredValuesThatAreNotAListOfStrings() {
+        assertThrows(DaoException.class, () -> AbstractJdbcDao.fromJson("{\"not\": \"a list\"}"));
     }
 
     @Test

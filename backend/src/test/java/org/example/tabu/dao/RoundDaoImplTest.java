@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class RoundDaoImplTest extends AbstractDaoIntegrationTest {
 
-    private final PlayerDao playerDao = new PlayerDaoImpl();
-    private final RoundDao roundDao = new RoundDaoImpl();
+    private final Dao<Player> playerDao = new PlayerDaoImpl();
+    private final Dao<Round> roundDao = new RoundDaoImpl();
 
     private Round newRound(Player creator) {
         LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS);
