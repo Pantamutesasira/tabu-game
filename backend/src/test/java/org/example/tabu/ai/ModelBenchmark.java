@@ -16,7 +16,8 @@ import java.util.List;
  * <p>
  * It times both {@code TabuAI} operations for each candidate and prints the raw output so you can
  * judge quality by eye. Record the results (latency + quality judgement) and the final pick with
- * its justification in the repo's README.md, as required by the sprint 1b brief.
+ * its justification in the repo's README.md, as required by the sprint 1b brief. The raw output of
+ * the runs behind the README comparison is kept in {@code backend/benchmark/ModelBenchMark.txt}.
  */
 public final class ModelBenchmark {
 
@@ -43,7 +44,7 @@ public final class ModelBenchmark {
                     .temperature(0.7)
                     .timeout(Duration.ofMinutes(2))
                     .build();
-            TabuAI tabuAI = new OllamaTabuAI(model::chat);
+            TabuAI tabuAI = new OllamaTabuAI(model);
 
             benchmark("sendPlayerPrompt", () -> tabuAI.sendPlayerPrompt(SAMPLE_PROMPT));
             benchmark("generateTabuTasks(EASY)", () -> tabuAI.generateTabuTasks(3, Round.Difficulty.EASY));

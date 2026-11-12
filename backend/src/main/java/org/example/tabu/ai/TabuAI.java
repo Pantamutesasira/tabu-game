@@ -17,9 +17,6 @@ public interface TabuAI {
     /**
      * Generiert anhand der Parameter eine entsprechende Liste
      * an Tabu-Aufgaben
-     * @param number
-     * @param difficulty
-     * @return
      */
     List<TabuTaskDTO> generateTabuTasks(int number, Round.Difficulty difficulty);
 }

@@ -1,8 +1,5 @@
 package org.example.tabu.rest;
 
-import io.restassured.RestAssured;
-import org.example.tabu.dao.AbstractDaoIntegrationTest;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -12,25 +9,18 @@ import java.util.Map;
 
 import static io.restassured.RestAssured.given;
 import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasSize;
 
-class SolutionAttemptRestIntegrationTest extends AbstractDaoIntegrationTest {
+class SolutionAttemptRestIntegrationTest extends AbstractRestIntegrationTest {
 
-    private static final int PORT = 7004;
     private static FakeTabuAI fakeTabuAI;
 
     @BeforeAll
-    static void startServer() {
+    static void setUpServer() {
         fakeTabuAI = new FakeTabuAI();
-        Server.start(PORT, fakeTabuAI);
-        RestAssured.baseURI = "http://localhost";
-        RestAssured.port = PORT;
-    }
-
-    @AfterAll
-    static void stopServer() {
-        Server.stop();
+        startServer(fakeTabuAI);
     }
 
     @BeforeEach
@@ -106,7 +96,7 @@ class SolutionAttemptRestIntegrationTest extends AbstractDaoIntegrationTest {
     }
 
     @Test
-    void cheatingPromptContainingTargetWordReturns400() {
+    void cheatingPromptContainingTargetWordIsStoredAsFailedAttemptWithRuleHint() {
         String creatorId = createPlayer("Dave");
         Map<String, Object> word = createRoundAndFirstWord(creatorId);
 
@@ -114,8 +104,34 @@ class SolutionAttemptRestIntegrationTest extends AbstractDaoIntegrationTest {
                 .body(Map.of("playerId", creatorId, "tabuWordId", word.get("tabuWordId"),
                         "prompt", "The answer is " + word.get("word")))
                 .when().post("/solutionattempts")
-                .then().statusCode(400)
-                .body(matchesJsonSchemaInClasspath("schemas/error-response.schema.json"));
+                .then().statusCode(201)
+                .body(matchesJsonSchemaInClasspath("schemas/solution-attempt.schema.json"))
+                .body("solved", equalTo(false))
+                .body("aiResponse", containsString((String) word.get("word")));
+
+        // The invalid prompt used up one of the four attempts.
+        given().queryParam("player", creatorId)
+                .when().get("/solutionattempts")
+                .then().statusCode(200).body("$", hasSize(1));
+    }
+
+    @Test
+    void invalidPromptsCountTowardsTheFourAttemptLimit() {
+        String creatorId = createPlayer("Frida");
+        Map<String, Object> word = createRoundAndFirstWord(creatorId);
+
+        for (int i = 0; i < 4; i++) {
+            given().contentType("application/json")
+                    .body(Map.of("playerId", creatorId, "tabuWordId", word.get("tabuWordId"),
+                            "prompt", "The answer is " + word.get("word")))
+                    .when().post("/solutionattempts")
+                    .then().statusCode(201);
+        }
+
+        given().contentType("application/json")
+                .body(Map.of("playerId", creatorId, "tabuWordId", word.get("tabuWordId"), "prompt", "a valid clue"))
+                .when().post("/solutionattempts")
+                .then().statusCode(400);
     }
 
     @Test

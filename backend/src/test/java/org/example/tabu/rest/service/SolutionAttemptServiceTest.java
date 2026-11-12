@@ -2,16 +2,14 @@ package org.example.tabu.rest.service;
 
 import org.example.tabu.ai.PromptValidator;
 import org.example.tabu.ai.TabuAI;
-import org.example.tabu.dao.PlayerDao;
+import org.example.tabu.dao.Dao;
 import org.example.tabu.dao.SolutionAttemptDao;
-import org.example.tabu.dao.SolutionAttemptDaoImpl;
 import org.example.tabu.dao.TabuWordDao;
 import org.example.tabu.exception.BusinessRuleViolationException;
 import org.example.tabu.model.Player;
 import org.example.tabu.model.Round;
 import org.example.tabu.model.SolutionAttempt;
 import org.example.tabu.model.TabuWord;
-import org.example.tabu.rest.exception.ValidationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -41,7 +39,7 @@ class SolutionAttemptServiceTest {
     @Mock
     private TabuWordDao tabuWordDao;
     @Mock
-    private PlayerDao playerDao;
+    private Dao<Player> playerDao;
     @Mock
     private TabuAI tabuAI;
 
@@ -79,6 +77,34 @@ class SolutionAttemptServiceTest {
     }
 
     @Test
+    void submitMarksSolvedWhenAiResponseUsesPluralOfTargetWord() {
+        Player player = player();
+        TabuWord tabuWord = tabuWord();
+        when(playerDao.findById(player.id())).thenReturn(Optional.of(player));
+        when(tabuWordDao.findById(tabuWord.id())).thenReturn(Optional.of(tabuWord));
+        when(solutionAttemptDao.countAttempts(player.id(), tabuWord.id())).thenReturn(0);
+        when(tabuAI.sendPlayerPrompt("describe it")).thenReturn("Elephants");
+        when(solutionAttemptDao.create(any(SolutionAttempt.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertTrue(service().submit(player.id(), tabuWord.id(), "describe it").solved());
+    }
+
+    @Test
+    void submitRejectsWithPlayerFriendlyMessageWhenAttemptsAreUsedUp() {
+        Player player = player();
+        TabuWord tabuWord = tabuWord();
+        when(playerDao.findById(player.id())).thenReturn(Optional.of(player));
+        when(tabuWordDao.findById(tabuWord.id())).thenReturn(Optional.of(tabuWord));
+        when(solutionAttemptDao.countAttempts(player.id(), tabuWord.id())).thenReturn(4);
+
+        RuntimeException e = assertThrows(org.example.tabu.exception.BusinessRuleViolationException.class,
+                () -> service().submit(player.id(), tabuWord.id(), "describe it"));
+
+        assertFalse(e.getMessage().contains(player.id().toString()));
+        verifyNoInteractions(tabuAI);
+    }
+
+    @Test
     void submitMarksNotSolvedWhenAiResponseDoesNotContainTargetWord() {
         Player player = player();
         TabuWord tabuWord = tabuWord();
@@ -94,41 +120,59 @@ class SolutionAttemptServiceTest {
     }
 
     @Test
-    void submitShortCircuitsOnCheatingPromptWithoutCallingAiOrPersisting() {
+    void submitStoresCheatingPromptAsFailedAttemptWithRuleHintWithoutCallingAi() {
         Player player = player();
         TabuWord tabuWord = tabuWord();
         when(playerDao.findById(player.id())).thenReturn(Optional.of(player));
         when(tabuWordDao.findById(tabuWord.id())).thenReturn(Optional.of(tabuWord));
+        when(solutionAttemptDao.countAttempts(player.id(), tabuWord.id())).thenReturn(0);
+        when(solutionAttemptDao.create(any(SolutionAttempt.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        SolutionAttempt result = service().submit(player.id(), tabuWord.id(), "The answer is Elephant");
+
+        assertFalse(result.solved());
+        assertTrue(result.aiResponse().contains(tabuWord.word()));
+        assertEquals("The answer is Elephant", result.prompt());
+        verifyNoInteractions(tabuAI);
+    }
+
+    @Test
+    void submitRejectsInvalidPromptWhenItWouldBeTheFifthAttempt() {
+        Player player = player();
+        TabuWord tabuWord = tabuWord();
+        when(playerDao.findById(player.id())).thenReturn(Optional.of(player));
+        when(tabuWordDao.findById(tabuWord.id())).thenReturn(Optional.of(tabuWord));
+        when(solutionAttemptDao.countAttempts(player.id(), tabuWord.id()))
+                .thenReturn(SolutionAttemptDao.MAX_ATTEMPTS_PER_TABU_WORD);
 
         SolutionAttemptService service = service();
-        assertThrows(ValidationException.class,
+        assertThrows(BusinessRuleViolationException.class,
                 () -> service.submit(player.id(), tabuWord.id(), "The answer is Elephant"));
 
-        verifyNoInteractions(tabuAI);
         verify(solutionAttemptDao, never()).create(any());
     }
 
     @Test
-    void submitThrowsValidationExceptionWhenPlayerDoesNotExist() {
+    void submitThrowsBusinessRuleViolationWhenPlayerDoesNotExist() {
         UUID playerId = UUID.randomUUID();
         TabuWord tabuWord = tabuWord();
         when(playerDao.findById(playerId)).thenReturn(Optional.empty());
 
         SolutionAttemptService service = service();
-        assertThrows(ValidationException.class, () -> service.submit(playerId, tabuWord.id(), "describe it"));
+        assertThrows(BusinessRuleViolationException.class, () -> service.submit(playerId, tabuWord.id(), "describe it"));
 
         verifyNoInteractions(tabuAI);
     }
 
     @Test
-    void submitThrowsValidationExceptionWhenTabuWordDoesNotExist() {
+    void submitThrowsBusinessRuleViolationWhenTabuWordDoesNotExist() {
         Player player = player();
         UUID tabuWordId = UUID.randomUUID();
         when(playerDao.findById(player.id())).thenReturn(Optional.of(player));
         when(tabuWordDao.findById(tabuWordId)).thenReturn(Optional.empty());
 
         SolutionAttemptService service = service();
-        assertThrows(ValidationException.class, () -> service.submit(player.id(), tabuWordId, "describe it"));
+        assertThrows(BusinessRuleViolationException.class, () -> service.submit(player.id(), tabuWordId, "describe it"));
 
         verifyNoInteractions(tabuAI);
     }
@@ -140,7 +184,7 @@ class SolutionAttemptServiceTest {
         when(playerDao.findById(player.id())).thenReturn(Optional.of(player));
         when(tabuWordDao.findById(tabuWord.id())).thenReturn(Optional.of(tabuWord));
         when(solutionAttemptDao.countAttempts(player.id(), tabuWord.id()))
-                .thenReturn(SolutionAttemptDaoImpl.MAX_ATTEMPTS_PER_TABU_WORD);
+                .thenReturn(SolutionAttemptDao.MAX_ATTEMPTS_PER_TABU_WORD);
 
         SolutionAttemptService service = service();
         assertThrows(BusinessRuleViolationException.class,
