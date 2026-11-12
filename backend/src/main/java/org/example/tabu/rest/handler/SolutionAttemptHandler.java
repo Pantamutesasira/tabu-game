@@ -5,7 +5,7 @@ import io.javalin.router.JavalinDefaultRoutingApi;
 import org.example.tabu.dao.SolutionAttemptDao;
 import org.example.tabu.model.SolutionAttempt;
 import org.example.tabu.rest.dto.SolutionAttemptRequestDTO;
-import org.example.tabu.rest.mapper.SolutionAttemptMapper;
+import org.example.tabu.rest.dto.SolutionAttemptResponseDTO;
 import org.example.tabu.rest.service.SolutionAttemptService;
 
 import java.util.UUID;
@@ -28,13 +28,13 @@ public class SolutionAttemptHandler {
     private void create(Context ctx) {
         SolutionAttemptRequestDTO dto = ctx.bodyAsClass(SolutionAttemptRequestDTO.class);
         dto.validate();
-        SolutionAttempt created = solutionAttemptService.submit(dto.playerIdAsUuid(), dto.tabuWordIdAsUuid(), dto.getPrompt());
-        ctx.status(201).json(SolutionAttemptMapper.toResponseDTO(created));
+        SolutionAttempt created = solutionAttemptService.submit(dto.playerId(), dto.tabuWordId(), dto.prompt());
+        ctx.status(201).json(SolutionAttemptResponseDTO.from(created));
     }
 
     private void list(Context ctx) {
         UUID playerId = RestUtils.queryUuid(ctx, "player");
         UUID roundId = RestUtils.queryUuid(ctx, "round");
-        ctx.json(solutionAttemptDao.findByFilter(playerId, roundId).stream().map(SolutionAttemptMapper::toResponseDTO).toList());
+        ctx.json(solutionAttemptDao.findByFilter(playerId, roundId).stream().map(SolutionAttemptResponseDTO::from).toList());
     }
 }

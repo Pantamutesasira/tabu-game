@@ -1,62 +1,30 @@
 package org.example.tabu.rest.dto;
 
-/** {@code GET/PUT /rounds} response shape — excludes tabu words. */
-public class RoundResponseDTO {
+import com.fasterxml.jackson.annotation.JsonInclude;
+import org.example.tabu.model.Round;
+import org.example.tabu.model.TabuWord;
 
-    private String id;
-    private String createdAt;
-    private String creatorId;
-    private String difficulty;
-    private boolean active;
+import java.util.List;
+import java.util.UUID;
 
-    public RoundResponseDTO() {
+/**
+ * Round response. {@code tabuWords} is only filled by {@code POST /rounds}; it is omitted from the
+ * JSON everywhere else, so {@code GET}/{@code PUT} responses exclude the tabu words as specified.
+ */
+public record RoundResponseDTO(UUID id, String createdAt, UUID creatorId, Round.Difficulty difficulty, boolean active,
+                               @JsonInclude(JsonInclude.Include.NON_NULL) List<TabuWordResponseDTO> tabuWords) {
+
+    public static RoundResponseDTO from(Round round) {
+        return from(round, null);
     }
 
-    public RoundResponseDTO(String id, String createdAt, String creatorId, String difficulty, boolean active) {
-        this.id = id;
-        this.createdAt = createdAt;
-        this.creatorId = creatorId;
-        this.difficulty = difficulty;
-        this.active = active;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(String createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public String getCreatorId() {
-        return creatorId;
-    }
-
-    public void setCreatorId(String creatorId) {
-        this.creatorId = creatorId;
-    }
-
-    public String getDifficulty() {
-        return difficulty;
-    }
-
-    public void setDifficulty(String difficulty) {
-        this.difficulty = difficulty;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
+    public static RoundResponseDTO from(Round round, List<TabuWord> tabuWords) {
+        return new RoundResponseDTO(
+                round.id(),
+                round.createdAt().toString(),
+                round.creator() != null ? round.creator().id() : null,
+                round.difficulty(),
+                round.active(),
+                tabuWords == null ? null : tabuWords.stream().map(TabuWordResponseDTO::from).toList());
     }
 }

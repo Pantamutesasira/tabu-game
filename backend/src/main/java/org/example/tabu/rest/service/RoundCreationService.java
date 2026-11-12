@@ -2,14 +2,13 @@ package org.example.tabu.rest.service;
 
 import org.example.tabu.ai.TabuAI;
 import org.example.tabu.ai.TabuTaskDTO;
-import org.example.tabu.dao.PlayerDao;
-import org.example.tabu.dao.RoundDao;
+import org.example.tabu.dao.Dao;
 import org.example.tabu.dao.TabuWordDao;
 import org.example.tabu.exception.AiException;
+import org.example.tabu.exception.BusinessRuleViolationException;
 import org.example.tabu.model.Player;
 import org.example.tabu.model.Round;
 import org.example.tabu.model.TabuWord;
-import org.example.tabu.rest.exception.ValidationException;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -25,13 +24,13 @@ public class RoundCreationService {
 
     public static final int TABU_CARDS_PER_ROUND = 5;
 
-    private final RoundDao roundDao;
+    private final Dao<Round> roundDao;
     private final TabuWordDao tabuWordDao;
-    private final PlayerDao playerDao;
+    private final Dao<Player> playerDao;
     private final TabuAI tabuAI;
     private final int cardsPerRound;
 
-    public RoundCreationService(RoundDao roundDao, TabuWordDao tabuWordDao, PlayerDao playerDao,
+    public RoundCreationService(Dao<Round> roundDao, TabuWordDao tabuWordDao, Dao<Player> playerDao,
                                  TabuAI tabuAI, int cardsPerRound) {
         this.roundDao = roundDao;
         this.tabuWordDao = tabuWordDao;
@@ -45,7 +44,7 @@ public class RoundCreationService {
 
     public RoundCreationResult createRoundWithGeneratedWords(UUID creatorId, Round.Difficulty difficulty) {
         Player creator = playerDao.findById(creatorId)
-                .orElseThrow(() -> new ValidationException("Player " + creatorId + " does not exist"));
+                .orElseThrow(() -> new BusinessRuleViolationException("Player " + creatorId + " does not exist"));
 
         Round created = roundDao.create(new Round(UUID.randomUUID(), LocalDateTime.now(), creator, difficulty, false));
 

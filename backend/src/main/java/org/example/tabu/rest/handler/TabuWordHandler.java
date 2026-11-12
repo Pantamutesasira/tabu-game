@@ -2,14 +2,14 @@ package org.example.tabu.rest.handler;
 
 import io.javalin.http.Context;
 import io.javalin.router.JavalinDefaultRoutingApi;
-import org.example.tabu.dao.RoundDao;
+import org.example.tabu.dao.Dao;
 import org.example.tabu.dao.TabuWordDao;
+import org.example.tabu.exception.BusinessRuleViolationException;
 import org.example.tabu.exception.EntityNotFoundException;
 import org.example.tabu.model.Round;
 import org.example.tabu.model.TabuWord;
 import org.example.tabu.rest.dto.TabuWordRequestDTO;
-import org.example.tabu.rest.exception.ValidationException;
-import org.example.tabu.rest.mapper.TabuWordMapper;
+import org.example.tabu.rest.dto.TabuWordResponseDTO;
 
 import java.util.List;
 import java.util.UUID;
@@ -17,9 +17,9 @@ import java.util.UUID;
 public class TabuWordHandler {
 
     private final TabuWordDao tabuWordDao;
-    private final RoundDao roundDao;
+    private final Dao<Round> roundDao;
 
-    public TabuWordHandler(TabuWordDao tabuWordDao, RoundDao roundDao) {
+    public TabuWordHandler(TabuWordDao tabuWordDao, Dao<Round> roundDao) {
         this.tabuWordDao = tabuWordDao;
         this.roundDao = roundDao;
     }
@@ -35,16 +35,16 @@ public class TabuWordHandler {
     private void create(Context ctx) {
         TabuWordRequestDTO dto = ctx.bodyAsClass(TabuWordRequestDTO.class);
         dto.validateForCreate();
-        Round round = resolveRound(dto.roundIdAsUuid());
-        TabuWord created = tabuWordDao.create(TabuWordMapper.toDomain(dto, round));
-        ctx.status(201).json(TabuWordMapper.toResponseDTO(created));
+        Round round = resolveRound(dto.roundId());
+        TabuWord created = tabuWordDao.create(dto.toDomain(round));
+        ctx.status(201).json(TabuWordResponseDTO.from(created));
     }
 
     private void update(Context ctx) {
         TabuWordRequestDTO dto = ctx.bodyAsClass(TabuWordRequestDTO.class);
         dto.validateForUpdate();
-        Round round = resolveRound(dto.roundIdAsUuid());
-        tabuWordDao.update(TabuWordMapper.toDomain(dto, round));
+        Round round = resolveRound(dto.roundId());
+        tabuWordDao.update(dto.toDomain(round));
         ctx.status(200);
     }
 
@@ -56,13 +56,13 @@ public class TabuWordHandler {
         if (index != null) {
             words = words.stream().filter(w -> w.roundIndex() == index).toList();
         }
-        ctx.json(words.stream().map(TabuWordMapper::toResponseDTO).toList());
+        ctx.json(words.stream().map(TabuWordResponseDTO::from).toList());
     }
 
     private void getById(Context ctx) {
         UUID id = RestUtils.pathUuid(ctx, "uuid");
         TabuWord tabuWord = tabuWordDao.findById(id).orElseThrow(() -> new EntityNotFoundException("TabuWord", id));
-        ctx.json(TabuWordMapper.toResponseDTO(tabuWord));
+        ctx.json(TabuWordResponseDTO.from(tabuWord));
     }
 
     private void delete(Context ctx) {
@@ -72,6 +72,6 @@ public class TabuWordHandler {
 
     private Round resolveRound(UUID roundId) {
         return roundDao.findById(roundId)
-                .orElseThrow(() -> new ValidationException("Round " + roundId + " does not exist"));
+                .orElseThrow(() -> new BusinessRuleViolationException("Round " + roundId + " does not exist"));
     }
 }

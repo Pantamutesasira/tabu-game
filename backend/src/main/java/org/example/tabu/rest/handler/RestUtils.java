@@ -1,7 +1,7 @@
 package org.example.tabu.rest.handler;
 
 import io.javalin.http.Context;
-import org.example.tabu.rest.exception.ValidationException;
+import org.example.tabu.exception.BusinessRuleViolationException;
 
 import java.util.UUID;
 
@@ -16,7 +16,7 @@ final class RestUtils {
         try {
             return UUID.fromString(raw);
         } catch (IllegalArgumentException e) {
-            throw new ValidationException(paramName + " must be a valid UUID");
+            throw new BusinessRuleViolationException(paramName + " must be a valid UUID");
         }
     }
 
@@ -28,7 +28,7 @@ final class RestUtils {
         try {
             return UUID.fromString(raw);
         } catch (IllegalArgumentException e) {
-            throw new ValidationException(paramName + " query parameter must be a valid UUID");
+            throw new BusinessRuleViolationException(paramName + " query parameter must be a valid UUID");
         }
     }
 
@@ -40,7 +40,7 @@ final class RestUtils {
         try {
             return Integer.valueOf(raw);
         } catch (NumberFormatException e) {
-            throw new ValidationException(paramName + " query parameter must be an integer");
+            throw new BusinessRuleViolationException(paramName + " query parameter must be an integer");
         }
     }
 }

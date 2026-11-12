@@ -1,63 +1,18 @@
 package org.example.tabu.rest.dto;
 
+import org.example.tabu.model.TabuWord;
+
 import java.util.List;
+import java.util.UUID;
 
-public class TabuWordResponseDTO {
+public record TabuWordResponseDTO(UUID id, String word, List<String> forbiddenWords, int roundIndex, UUID roundId) {
 
-    private String id;
-    private String word;
-    private List<String> forbiddenWords;
-    private int roundIndex;
-    private String roundId;
-
-    public TabuWordResponseDTO() {
-    }
-
-    public TabuWordResponseDTO(String id, String word, List<String> forbiddenWords, int roundIndex, String roundId) {
-        this.id = id;
-        this.word = word;
-        this.forbiddenWords = forbiddenWords;
-        this.roundIndex = roundIndex;
-        this.roundId = roundId;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-    public void setId(String id) {
-        this.id = id;
-    }
-
-    public String getWord() {
-        return word;
-    }
-
-    public void setWord(String word) {
-        this.word = word;
-    }
-
-    public List<String> getForbiddenWords() {
-        return forbiddenWords;
-    }
-
-    public void setForbiddenWords(List<String> forbiddenWords) {
-        this.forbiddenWords = forbiddenWords;
-    }
-
-    public int getRoundIndex() {
-        return roundIndex;
-    }
-
-    public void setRoundIndex(int roundIndex) {
-        this.roundIndex = roundIndex;
-    }
-
-    public String getRoundId() {
-        return roundId;
-    }
-
-    public void setRoundId(String roundId) {
-        this.roundId = roundId;
+    public static TabuWordResponseDTO from(TabuWord tabuWord) {
+        return new TabuWordResponseDTO(
+                tabuWord.id(),
+                tabuWord.word(),
+                tabuWord.forbiddenWords(),
+                tabuWord.roundIndex(),
+                tabuWord.round().id());
     }
 }

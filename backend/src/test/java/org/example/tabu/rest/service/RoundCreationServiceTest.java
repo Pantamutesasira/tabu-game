@@ -2,14 +2,13 @@ package org.example.tabu.rest.service;
 
 import org.example.tabu.ai.TabuAI;
 import org.example.tabu.ai.TabuTaskDTO;
-import org.example.tabu.dao.PlayerDao;
-import org.example.tabu.dao.RoundDao;
+import org.example.tabu.dao.Dao;
 import org.example.tabu.dao.TabuWordDao;
+import org.example.tabu.exception.BusinessRuleViolationException;
 import org.example.tabu.exception.AiException;
 import org.example.tabu.model.Player;
 import org.example.tabu.model.Round;
 import org.example.tabu.model.TabuWord;
-import org.example.tabu.rest.exception.ValidationException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -34,11 +33,11 @@ import static org.mockito.Mockito.when;
 class RoundCreationServiceTest {
 
     @Mock
-    private RoundDao roundDao;
+    private Dao<Round> roundDao;
     @Mock
     private TabuWordDao tabuWordDao;
     @Mock
-    private PlayerDao playerDao;
+    private Dao<Player> playerDao;
     @Mock
     private TabuAI tabuAI;
 
@@ -99,12 +98,12 @@ class RoundCreationServiceTest {
     }
 
     @Test
-    void nonexistentCreatorThrowsValidationExceptionWithoutCreatingRound() {
+    void nonexistentCreatorThrowsBusinessRuleViolationWithoutCreatingRound() {
         UUID creatorId = UUID.randomUUID();
         when(playerDao.findById(creatorId)).thenReturn(Optional.empty());
 
         RoundCreationService service = service();
-        assertThrows(ValidationException.class,
+        assertThrows(BusinessRuleViolationException.class,
                 () -> service.createRoundWithGeneratedWords(creatorId, Round.Difficulty.MIDDLE));
 
         verify(roundDao, never()).create(any());
