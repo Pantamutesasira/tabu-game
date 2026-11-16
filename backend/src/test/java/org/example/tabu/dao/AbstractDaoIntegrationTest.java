@@ -4,8 +4,6 @@ import org.example.tabu.connection.DatabaseConnectionFactory;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.testcontainers.containers.MariaDBContainer;
-import org.testcontainers.junit.jupiter.Container;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -14,14 +12,21 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-@Testcontainers
 public abstract class AbstractDaoIntegrationTest {
 
-    @Container
+    /**
+     * One MariaDB container for the whole test JVM (singleton pattern). With {@code @Container} every
+     * test class started and stopped its own container, which alone exceeded the 2 minute CI limit.
+     * Tables are emptied after each test; Testcontainers' Ryuk removes the container when the JVM exits.
+     */
     static final MariaDBContainer<?> MARIADB = new MariaDBContainer<>("mariadb:11.8")
             .withDatabaseName("tabu")
             .withUsername("tabu")
             .withPassword("tabu");
+
+    static {
+        MARIADB.start();
+    }
 
     @BeforeAll
     static void setUpSchema() throws SQLException, IOException {

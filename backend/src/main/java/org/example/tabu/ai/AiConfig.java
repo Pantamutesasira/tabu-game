@@ -4,8 +4,8 @@ import org.example.tabu.config.PropertiesFile;
 import org.example.tabu.exception.AiException;
 
 /**
- * Ollama connection and sampling settings. Loaded once from {@code ai.properties} and shared as a
- * singleton via {@link #getInstance()}.
+ * Ollama connection and sampling settings. Loaded once from {ai.properties} and shared as a
+ * singleton via { #getInstance()}.
  */
 public record AiConfig(String baseUrl, String model, double temperature, double topP, int topK) {
 

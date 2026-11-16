@@ -1,7 +1,5 @@
 package org.example.tabu.ai;
-
 import org.example.tabu.model.Round;
-
 import java.util.List;
 
 public interface TabuAI {
